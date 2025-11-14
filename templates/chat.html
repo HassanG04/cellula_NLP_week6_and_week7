@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Ollama React Agent</title>
+</head>
+<body>
+    <h1>Chat with the Agent</h1>
+    <form method="POST" action="/chat">
+        <textarea name="user_input" rows="6" cols="80">{{ last_user_input or "" }}</textarea><br>
+        <button type="submit">Send</button>
+    </form>
+
+    {% if last_answer %}
+        <h2>Assistant:</h2>
+        <pre>{{ last_answer }}</pre>
+    {% endif %}
+</body>
+</html>
