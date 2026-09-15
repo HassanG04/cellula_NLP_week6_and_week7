@@ -1,17 +1,18 @@
-from langchain_core.prompts import PromptTemplate
-from langchain_core.output_parsers import StrOutputParser
-from langchain_core.tools import Tool
+from agent.agent_runner import Tool
+
 
 def build_context_presence_tool(llm):
-    with open("prompts/context_judge_prompt.txt") as f:
-        text = f.read()
+    def judge(text):
+        verdict = (
+            llm.invoke(
+                "Does this input contain background facts beyond a question? Reply only yes or no.\n"
+                + text
+            )
+            .strip()
+            .lower()
+        )
+        if verdict not in {"yes", "no"}:
+            raise ValueError("invalid presence verdict")
+        return verdict == "yes"
 
-    prompt = PromptTemplate.from_template(text)
-
-    chain = prompt | llm | StrOutputParser()
-
-    return Tool(
-        name="ContextPresenceJudge",
-        func=chain.invoke,
-        description="Checks if context is present in user input"
-    )
+    return Tool("ContextPresenceJudge", judge)

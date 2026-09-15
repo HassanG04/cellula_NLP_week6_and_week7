@@ -1,15 +1,10 @@
-from langchain_core.tools import Tool
-import wikipedia
+from agent.agent_runner import Tool
 
-def simulated_web_search(query: str):
-    try:
-        return wikipedia.summary(query, sentences=3)
-    except:
-        return "No results found."
 
 def build_web_search_tool():
-    return Tool(
-        name="WebSearchTool",
-        func=simulated_web_search,
-        description="Searches the web to retrieve missing context"
-    )
+    def search(query):
+        import wikipedia
+
+        return wikipedia.summary(query, sentences=3, auto_suggest=False)
+
+    return Tool("WebSearchTool", search)

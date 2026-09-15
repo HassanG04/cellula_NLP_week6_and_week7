@@ -1,27 +1,17 @@
-from langchain_core.prompts import PromptTemplate
-from langchain_core.output_parsers import StrOutputParser
-from langchain_core.tools import Tool
+from agent.agent_runner import Tool
 
-PROMPT = """
-You are a relevance checker.
-
-Given:
-Context: {context}
-Question: {question}
-
-Respond with either "relevant" or "irrelevant".
-"""
 
 def build_context_relevance_tool(llm):
-    prompt = PromptTemplate.from_template(PROMPT)
+    def judge(context, question):
+        verdict = (
+            llm.invoke(
+                f"Is the context relevant to the question? Reply only relevant or irrelevant.\nContext: {context}\nQuestion: {question}"
+            )
+            .strip()
+            .lower()
+        )
+        if verdict not in {"relevant", "irrelevant"}:
+            raise ValueError("invalid relevance verdict")
+        return verdict == "relevant"
 
-    chain = prompt | llm | StrOutputParser()
-
-    def _run(context, question):
-        return chain.invoke({"context": context, "question": question})
-
-    return Tool(
-        name="ContextRelevanceChecker",
-        func=_run,
-        description="Checks if the provided context is relevant to the question"
-    )
+    return Tool("ContextRelevanceChecker", judge)

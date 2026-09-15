@@ -1,30 +1,12 @@
-from langchain_core.prompts import PromptTemplate
-from langchain_core.output_parsers import StrOutputParser
-from langchain_core.tools import Tool
+from agent.agent_runner import Tool
 
-PROMPT = """
-Separate the user's input into:
-
-1. Background Context
-2. Actual Question
-
-Return JSON:
-{
-"context": "...",
-"question": "..."
-}
-
-Input:
-{input}
-"""
 
 def build_context_splitter_tool(llm):
-    prompt = PromptTemplate.from_template(PROMPT)
+    def split(text):
+        return llm.invoke(
+            'Return only JSON with string keys "context" and "question". '
+            "Separate background facts from the question; use empty context if absent.\nInput:\n"
+            + text
+        )
 
-    chain = prompt | llm | StrOutputParser()
-
-    return Tool(
-        name="ContextSplitter",
-        func=chain.invoke,
-        description="Splits context from question"
-    )
+    return Tool("ContextSplitter", split)
